@@ -122,7 +122,6 @@
     font-family:'Poppins',sans-serif; font-weight:600; font-size:13px; text-decoration:underline; cursor:pointer;
   }
   .desktop-only{display:none;}
-  .mobile-only{display:block;}
   .hint{font-size:12px; color:var(--muted); text-align:center; margin-top:12px; line-height:1.5;}
   .err{font-size:12.5px; color:#B23A3A; margin-top:-8px; margin-bottom:14px; display:none;}
 
@@ -349,7 +348,6 @@
     .footer-bar .send{padding:12px 30px; font-size:14.5px; cursor:pointer;}
     .btn-primary{cursor:pointer;}
     .desktop-only{display:block;}
-    .mobile-only{display:none !important;}
   }
   @media (min-width: 900px) and (hover: hover){
     .part-row:hover{border-color:#9FBCD3;}
@@ -1039,60 +1037,12 @@ function buildRecapScreen(){
     var body = encodeURIComponent(mailBody);
     var ccEmail = TECHNICIEN_EMAILS[state.technicien];
     var ccParam = ccEmail ? '&cc=' + encodeURIComponent(ccEmail) : '';
-    try{ localStorage.removeItem('moes_mail_pref'); }catch(e){}
     openExternal('mailto:gregoire.gougeon@elevageservice.net?subject=' + subject + ccParam + '&body=' + body);
     toast('Ouverture de votre messagerie...');
     clearProgress();
   };
 
-  // --- Outlook mobile (application Outlook sur telephone) ---
-  var outlookMobileBtn = document.createElement('button');
-  outlookMobileBtn.className = 'btn-secondary mobile-only';
-  outlookMobileBtn.textContent = 'Ouvrir dans Outlook (mobile)';
-  outlookMobileBtn.onclick = function(){
-    var toEmail = 'gregoire.gougeon@elevageservice.net';
-    var ccEmail = TECHNICIEN_EMAILS[state.technicien];
-    var url = 'ms-outlook://compose?to=' + encodeURIComponent(toEmail) +
-      (ccEmail ? '&cc=' + encodeURIComponent(ccEmail) : '') +
-      '&subject=' + encodeURIComponent('État des lieux pièces - ' + state.client);
-    var bodyEnc = encodeURIComponent(mailBody);
-    var tropLong = (url.length + bodyEnc.length) > 7000;
-    if(!tropLong){ url += '&body=' + bodyEnc; }
-    copyText(mailBody);
-    // Si l'appli change vraiment (Outlook s'ouvre), la page passe en arriere-plan : on le detecte.
-    var switched = false;
-    var onVis = function(){ if(document.hidden){ switched = true; } };
-    document.addEventListener('visibilitychange', onVis);
-    openExternal(url);
-    toast(tropLong ? 'Rapport copié : collez-le dans le message' : "Ouverture d'Outlook...");
-    setTimeout(function(){
-      document.removeEventListener('visibilitychange', onVis);
-      if(switched){
-        try{ localStorage.setItem('moes_mail_pref', 'outlook'); }catch(e){}
-        clearProgress();
-      } else {
-        toast("Outlook ne s'est pas ouvert ? Le rapport est copié : collez-le dans un mail.", 6000);
-      }
-    }, 2000);
-  };
-
-  // Ordre des boutons sur telephone : Outlook en premier si ce telephone l'a deja utilise avec succes
-  var prefOutlook = false;
-  try{ prefOutlook = localStorage.getItem('moes_mail_pref') === 'outlook'; }catch(e){}
-  var isMobile = window.matchMedia('(max-width: 899px)').matches;
-  if(isMobile && prefOutlook){
-    outlookMobileBtn.className = 'btn-primary mobile-only';
-    outlookMobileBtn.style.marginTop = '20px';
-    outlookMobileBtn.textContent = 'Envoyer avec Outlook';
-    sendBtn.className = 'btn-secondary';
-    sendBtn.style.marginTop = '';
-    sendBtn.textContent = 'Utiliser une autre application mail';
-    c.appendChild(outlookMobileBtn);
-    c.appendChild(sendBtn);
-  } else {
-    c.appendChild(sendBtn);
-    c.appendChild(outlookMobileBtn);
-  }
+  c.appendChild(sendBtn);
 
   var outlookBtn = document.createElement('button');
   outlookBtn.className = 'btn-secondary desktop-only';
@@ -1122,6 +1072,11 @@ function buildRecapScreen(){
     toast('Rapport copié');
   };
   c.appendChild(copyBtn);
+
+  var mailHint = document.createElement('div');
+  mailHint.className = 'hint';
+  mailHint.textContent = "Le message s'ouvre dans l'application mail par défaut de votre appareil.";
+  c.appendChild(mailHint);
 }
 
 function copyText(text){
@@ -1146,6 +1101,8 @@ function copyText(text){
 document.getElementById('clientInput').onkeydown = function(e){
   if(e.key === 'Enter'){ document.getElementById('btnCommencer').click(); }
 };
+
+try{ localStorage.removeItem('moes_mail_pref'); }catch(e){}
 
 loadCatalogue().then(function(data){
   CATALOGUE = data;
