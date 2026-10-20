@@ -497,6 +497,9 @@ function normalizeSearch(s){
 
 const TECHNICIENS = ["Philippe DE KERDANET", "Jean-François COULON", "Aurélien BARRE", "Antoine DUPONT", "Antoine JARRY", "Matthieu LOCHU", "Maxime ROMAGNE", "Florian BETTON"];
 
+// Destinataires de tous les rapports (champ « À »)
+const DESTINATAIRES = ['gregoire.gougeon@elevageservice.net', 'constant.gahery@elevageservice.net'];
+
 const TECHNICIEN_EMAILS = {
   "Philippe DE KERDANET": "philippe.dekerdanet@elevageservice.net",
   "Jean-François COULON": "jean-francois.coulon@elevageservice.net",
@@ -1037,7 +1040,7 @@ function buildRecapScreen(){
     var body = encodeURIComponent(mailBody);
     var ccEmail = TECHNICIEN_EMAILS[state.technicien];
     var ccParam = ccEmail ? '&cc=' + encodeURIComponent(ccEmail) : '';
-    openExternal('mailto:gregoire.gougeon@elevageservice.net?subject=' + subject + ccParam + '&body=' + body);
+    openExternal('mailto:' + DESTINATAIRES.join(',') + '?subject=' + subject + ccParam + '&body=' + body);
     toast('Ouverture de votre messagerie...');
     clearProgress();
   };
@@ -1048,7 +1051,7 @@ function buildRecapScreen(){
   outlookBtn.className = 'btn-secondary desktop-only';
   outlookBtn.textContent = 'Ouvrir dans Outlook en ligne';
   outlookBtn.onclick = function(){
-    var toEmail = 'gregoire.gougeon@elevageservice.net';
+    var toEmail = DESTINATAIRES.join(';');
     var ccEmail = TECHNICIEN_EMAILS[state.technicien];
     var url = 'https://outlook.office.com/mail/deeplink/compose?to=' + encodeURIComponent(toEmail) +
       (ccEmail ? '&cc=' + encodeURIComponent(ccEmail) : '') +
